@@ -14,8 +14,18 @@ type HealthResponse = {
   firebase: FirebaseStatus;
 };
 
+type UserProfile = {
+  firstName: string;
+  lastName: string;
+  phone: string;
+};
+
 type MeResponse = {
-  user: { uid: string; email: string | null };
+  user: {
+    uid: string;
+    email: string | null;
+    profile: UserProfile | null;
+  };
 };
 
 type Service = {
@@ -25,21 +35,19 @@ type Service = {
   price?: number;
 };
 
-type ServicesResponse = {
-  services: Service[];
-};
-
 export default function App() {
   const { configured, user, loading, signIn, signUp, logOut } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
 
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [me, setMe] = useState<MeResponse["user"] | null>(null);
-  const [services, setServices] = useState<Service[]>([]);
   const [apiError, setApiError] = useState<string | null>(null);
   const [apiLoading, setApiLoading] = useState(false);
 
@@ -53,6 +61,10 @@ export default function App() {
         await signIn(email, password);
       } else {
         await signUp(email, password);
+        await apiFetch("/api/users/register", {
+          method: "POST",
+          body: JSON.stringify({ firstName, lastName, phone }),
+        });
       }
     } catch (error) {
       setAuthError(error instanceof Error ? error.message : "Auth failed");
@@ -66,16 +78,16 @@ export default function App() {
     setApiError(null);
 
     try {
-      const [healthData, meData, servicesData] = await Promise.all([
+      const [healthData, meData] = await Promise.all([
         apiFetch<HealthResponse>("/api/health"),
         apiFetch<MeResponse>("/api/me"),
-        apiFetch<ServicesResponse>("/api/services"),
       ]);
       setHealth(healthData);
       setMe(meData.user);
-      setServices(servicesData.services);
     } catch (error) {
-      setApiError(error instanceof Error ? error.message : "API request failed");
+      setApiError(
+        error instanceof Error ? error.message : "API request failed",
+      );
     } finally {
       setApiLoading(false);
     }
@@ -115,6 +127,39 @@ export default function App() {
             {mode === "signin" ? "Sign in" : "Create account"}
           </h2>
           <form className="mt-4 flex flex-col gap-3" onSubmit={handleSubmit}>
+            {mode === "signup" && (
+              <>
+                <div className="flex gap-3">
+                  <input
+                    className="w-1/2 rounded-lg border border-stone-300 px-3 py-2"
+                    type="text"
+                    autoComplete="given-name"
+                    placeholder="First name"
+                    value={firstName}
+                    onChange={(event) => setFirstName(event.target.value)}
+                    required
+                  />
+                  <input
+                    className="w-1/2 rounded-lg border border-stone-300 px-3 py-2"
+                    type="text"
+                    autoComplete="family-name"
+                    placeholder="Last name"
+                    value={lastName}
+                    onChange={(event) => setLastName(event.target.value)}
+                    required
+                  />
+                </div>
+                <input
+                  className="rounded-lg border border-stone-300 px-3 py-2"
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="Phone number"
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                  required
+                />
+              </>
+            )}
             <input
               className="rounded-lg border border-stone-300 px-3 py-2"
               type="email"
@@ -188,7 +233,9 @@ export default function App() {
                 Sign out
               </button>
             </div>
-            {apiError && <p className="mt-3 text-sm text-red-700">{apiError}</p>}
+            {apiError && (
+              <p className="mt-3 text-sm text-red-700">{apiError}</p>
+            )}
           </div>
 
           {me && (
@@ -198,6 +245,16 @@ export default function App() {
               </h2>
               <p className="mt-3 text-stone-700">uid: {me.uid}</p>
               <p className="text-stone-700">email: {me.email ?? "none"}</p>
+              {me.profile ? (
+                <>
+                  <p className="text-stone-700">
+                    name: {me.profile.firstName} {me.profile.lastName}
+                  </p>
+                  <p className="text-stone-700">phone: {me.profile.phone}</p>
+                </>
+              ) : (
+                <p className="text-stone-600">No profile document yet.</p>
+              )}
               {health && (
                 <p className="mt-2 text-stone-600">
                   Backend Firebase:{" "}
@@ -205,41 +262,6 @@ export default function App() {
                     ? `connected (${health.firebase.projectId})`
                     : (health.firebase.error ?? "not configured")}
                 </p>
-              )}
-            </div>
-          )}
-
-          {me && (
-            <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-              <h2 className="text-sm font-semibold tracking-wide text-stone-500 uppercase">
-                /api/services
-              </h2>
-              {services.length === 0 ? (
-                <p className="mt-3 text-stone-600">
-                  No services yet. Add documents to the Firestore{" "}
-                  <code>services</code> collection.
-                </p>
-              ) : (
-                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {services.map((service) => (
-                    <li
-                      className="rounded-xl border border-stone-200 p-4"
-                      key={service.id}
-                    >
-                      <p className="font-medium">
-                        {service.name ?? service.id}
-                      </p>
-                      {service.duration_minutes != null && (
-                        <p className="text-sm text-stone-600">
-                          {service.duration_minutes} min
-                        </p>
-                      )}
-                      {service.price != null && (
-                        <p className="text-sm text-stone-600">${service.price}</p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
               )}
             </div>
           )}
