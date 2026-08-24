@@ -1,4 +1,4 @@
-import { getFirebaseAuth } from "./firebase";
+import { getFirebaseAuth } from "@/shared/firebase/client";
 
 export class ApiError extends Error {
   status: number;

@@ -13,7 +13,7 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
-import { getFirebaseAuth, isFirebaseAuthConfigured } from "../lib/firebase";
+import { getFirebaseAuth, isFirebaseAuthConfigured } from "@/shared/firebase/client";
 
 type AuthContextValue = {
   configured: boolean;
