@@ -15,27 +15,27 @@ export function NavDrawer({ open, onClose, items }: NavDrawerProps) {
   return (
     <>
       <div
-        className={`fixed inset-0 z-40 bg-stone-900/40 transition-opacity ${
+        className={`fixed inset-0 z-40 bg-night/50 transition-opacity ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={onClose}
         aria-hidden="true"
       />
       <aside
-        className={`fixed top-0 right-0 z-50 flex h-full w-72 flex-col border-l border-stone-200 bg-white p-6 shadow-xl transition-transform duration-200 ${
+        className={`fixed top-0 right-0 z-50 flex h-full w-72 flex-col border-l border-line bg-paper p-6 shadow-xl transition-transform duration-200 ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
-        aria-hidden={!open}
+        inert={!open}
       >
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold tracking-wide text-stone-500 uppercase">
+          <span className="text-xs font-bold tracking-[0.16em] text-cta uppercase">
             Menu
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Zamknij menu"
-            className="rounded-lg p-2 text-stone-700 hover:bg-stone-100"
+            className="rounded-lg p-2 text-stone-700 hover:bg-cta-soft"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -45,7 +45,11 @@ export function NavDrawer({ open, onClose, items }: NavDrawerProps) {
               strokeWidth={1.8}
               stroke="currentColor"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18 18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -58,10 +62,10 @@ export function NavDrawer({ open, onClose, items }: NavDrawerProps) {
                 item.onSelect();
                 onClose();
               }}
-              className={`rounded-lg px-3 py-2 text-left text-sm font-medium ${
+              className={`rounded-xl px-3 py-3 text-left text-[15px] font-semibold ${
                 item.active
-                  ? "bg-stone-900 text-white"
-                  : "text-stone-700 hover:bg-stone-100"
+                  ? "bg-cta-soft text-cta"
+                  : "text-ink hover:bg-cta-soft"
               }`}
             >
               {item.label}

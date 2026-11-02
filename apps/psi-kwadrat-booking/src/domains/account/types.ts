@@ -1,15 +1,3 @@
-export type FirebaseStatus = {
-  configured: boolean;
-  projectId: string | null;
-  error: string | null;
-};
-
-export type HealthResponse = {
-  ok: boolean;
-  service: string;
-  firebase: FirebaseStatus;
-};
-
 export type UserProfile = {
   firstName: string;
   lastName: string;

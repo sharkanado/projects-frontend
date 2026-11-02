@@ -1,11 +1,133 @@
 @import "tailwindcss";
 @import "@repo/tailwind-config";
 
+@theme {
+  /* Design tokens from design-preview/ (Codex concept), brand colours from the logo. */
+  --color-ink: #27243b;
+  --color-muted: #6a6674;
+  --color-line: #f0e5e4;
+  --color-paper: #fffaf8;
+  --color-blush: #fff1ef;
+  --color-night: #272b54;
+
+  /* Primary action: muted tomato red. */
+  --color-cta: #c94139;
+  --color-cta-hover: #ad352e;
+  --color-cta-soft: #fff0ed;
+
+  /* Indigo: booking band, tags, secondary details. */
+  --color-brand-50: #eef1fa;
+  --color-brand-100: #dde3f4;
+  --color-brand-200: #bcc8e9;
+  --color-brand-400: #6f84c4;
+  --color-brand-600: #4a62b2;
+  --color-brand-700: #3d529f;
+  --color-brand-800: #2f4080;
+  --color-brand-900: #1e2850;
+
+  /* Logo gradient. */
+  --color-teal: #33b5cb;
+  --color-coral: #e65349;
+  --color-orange: #f58b4c;
+  --color-sun: #f6c744;
+
+  --font-display: Manrope, ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    "DM Sans", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+    sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #f6f1ea;
-  color: #1f1a16;
-  font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Day window transition: slides in from the direction of travel.
+   The wrapper uses overflow-x: clip so no scrollbar can appear. */
+@keyframes day-slide-in-next {
+  from {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes day-slide-in-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.day-slide {
+  animation: day-slide-in-next 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.day-slide[data-direction="prev"],
+.day-slide-label[data-direction="prev"] {
+  animation-name: day-slide-in-prev;
+}
+
+.day-slide-label {
+  animation: day-slide-in-next 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-slide,
+  .day-slide-label {
+    animation: none;
+  }
+}
+
+/* Stylised map tile used on the contact page (links to Google Maps). */
+.map-card {
+  background-color: #e9eee4;
+  background-image:
+    linear-gradient(
+      43deg,
+      transparent 49%,
+      #fff 49%,
+      #fff 52%,
+      transparent 52%
+    ),
+    linear-gradient(
+      136deg,
+      transparent 44%,
+      #fff 44%,
+      #fff 47%,
+      transparent 47%
+    ),
+    linear-gradient(0deg, #dae6d7 1px, transparent 1px),
+    linear-gradient(90deg, #dae6d7 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    45px 45px,
+    45px 45px;
 }

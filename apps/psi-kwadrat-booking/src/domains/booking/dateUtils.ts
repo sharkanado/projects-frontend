@@ -20,6 +20,18 @@ export function addMonths(date: Date, months: number): Date {
   return new Date(date.getFullYear(), date.getMonth() + months, 1);
 }
 
+/** Local calendar date as YYYY-MM-DD (the format the API uses). */
+export function toDateKey(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function fromDateKey(key: string): Date {
+  const [year = 0, month = 1, day = 1] = key.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
 export function isSameDay(a: Date, b: Date): boolean {
   return (
     a.getFullYear() === b.getFullYear() &&
@@ -62,4 +74,27 @@ export function getVisibleDayWindow(
   return Array.from({ length: size }, (_, i) =>
     addDays(minDate, startIndex + i),
   );
+}
+
+/**
+ * First day of a `windowSize`-day strip that contains `selectedDate`, with the
+ * selection roughly centered and the strip kept inside [minDate, maxDate].
+ */
+export function getStripStart(
+  selectedDate: Date,
+  minDate: Date,
+  maxDate: Date,
+  windowSize = 7,
+): Date {
+  const totalDays =
+    Math.round((maxDate.getTime() - minDate.getTime()) / MS_PER_DAY) + 1;
+  const size = Math.min(windowSize, totalDays);
+  const selectedIndex = Math.round(
+    (selectedDate.getTime() - minDate.getTime()) / MS_PER_DAY,
+  );
+  const startIndex = Math.min(
+    Math.max(selectedIndex - Math.floor(size / 2), 0),
+    totalDays - size,
+  );
+  return addDays(minDate, startIndex);
 }

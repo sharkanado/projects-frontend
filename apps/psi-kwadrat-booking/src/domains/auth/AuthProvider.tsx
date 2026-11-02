@@ -13,7 +13,10 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
-import { getFirebaseAuth, isFirebaseAuthConfigured } from "@/shared/firebase/client";
+import {
+  getFirebaseAuth,
+  isFirebaseAuthConfigured,
+} from "@/shared/firebase/client";
 
 type AuthContextValue = {
   configured: boolean;
@@ -51,7 +54,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await signInWithEmailAndPassword(getFirebaseAuth(), email, password);
       },
       async signUp(email, password) {
-        await createUserWithEmailAndPassword(getFirebaseAuth(), email, password);
+        await createUserWithEmailAndPassword(
+          getFirebaseAuth(),
+          email,
+          password,
+        );
       },
       async logOut() {
         await signOut(getFirebaseAuth());

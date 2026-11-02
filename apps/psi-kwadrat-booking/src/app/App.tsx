@@ -1,46 +1,95 @@
-import { Navigate, Route, Routes } from "react-router-dom";
-import { AuthForm, FirebaseSetupNotice, useAuth } from "@/domains/auth";
+import { useEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AccountPage } from "@/domains/account";
 import { BookingPage } from "@/domains/booking";
 import { BookingsPage } from "@/domains/bookings";
+import {
+  AboutPage,
+  BUSINESS,
+  ContactPage,
+  HomePage,
+  PricingPage,
+  ROUTES,
+} from "@/domains/site";
+import { isPlaceholder } from "@/domains/site/config";
+import { usePageTitle } from "@/domains/site/usePageTitle";
 import { AppShell } from "@/shared/layout";
-import { useAppNavigation, APP_ROUTES } from "@/app/useAppNavigation";
+import { RequireAuth } from "@/app/RequireAuth";
+import { useAppNavigation } from "@/app/useAppNavigation";
+
+const FOOTER_LINKS = [
+  { label: "Strona główna", to: ROUTES.home },
+  { label: "Cennik", to: ROUTES.pricing },
+  { label: "O nas", to: ROUTES.about },
+  { label: "Kontakt", to: ROUTES.contact },
+];
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+function Private({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  usePageTitle(title);
+  return <RequireAuth>{children}</RequireAuth>;
+}
 
 export default function App() {
-  const { configured, user, loading } = useAuth();
   const { navItems } = useAppNavigation();
-
-  const authenticated = configured && !loading && !!user;
+  const contactLine = isPlaceholder(BUSINESS.phone)
+    ? "Kontakt: zobacz zakładkę Kontakt"
+    : `${BUSINESS.phone} · ${BUSINESS.email}`;
 
   return (
-    <AppShell navItems={navItems}>
-      <main className="mx-auto flex w-full max-w-5xl flex-col px-6 py-8">
-        {!authenticated && (
-          <>
-            <h1 className="text-4xl font-semibold tracking-tight">Rezerwacje</h1>
-            <p className="mt-4 max-w-xl text-lg text-stone-700">
-              Zaloguj się przez Firebase Auth. Aplikacja React komunikuje się
-              wyłącznie z Express — Express weryfikuje Twój token i odczytuje
-              dane z Firestore.
-            </p>
-          </>
-        )}
-
-        {!configured && <FirebaseSetupNotice />}
-        {configured && loading && (
-          <p className="mt-10 text-stone-600">Sprawdzanie sesji...</p>
-        )}
-        {configured && !loading && !user && <AuthForm />}
-
-        {authenticated && (
-          <Routes>
-            <Route path={APP_ROUTES.zarezerwuj} element={<BookingPage />} />
-            <Route path={APP_ROUTES.rezerwacje} element={<BookingsPage />} />
-            <Route path={APP_ROUTES.dane} element={<AccountPage />} />
-            <Route path="*" element={<Navigate to={APP_ROUTES.zarezerwuj} replace />} />
-          </Routes>
-        )}
-      </main>
+    <AppShell
+      navItems={navItems}
+      homePath={ROUTES.home}
+      bookPath={ROUTES.book}
+      footerLinks={FOOTER_LINKS}
+      contactLine={contactLine}
+      hoursLine={`Rezerwacje: ${BUSINESS.openingHours}`}
+    >
+      <ScrollToTop />
+      <Routes>
+        <Route path={ROUTES.home} element={<HomePage />} />
+        <Route path={ROUTES.pricing} element={<PricingPage />} />
+        <Route path={ROUTES.about} element={<AboutPage />} />
+        <Route path={ROUTES.contact} element={<ContactPage />} />
+        <Route
+          path={ROUTES.book}
+          element={
+            <Private title="Zarezerwuj termin">
+              <BookingPage />
+            </Private>
+          }
+        />
+        <Route
+          path={ROUTES.bookings}
+          element={
+            <Private title="Moje rezerwacje">
+              <BookingsPage />
+            </Private>
+          }
+        />
+        <Route
+          path={ROUTES.account}
+          element={
+            <Private title="Moje dane">
+              <AccountPage />
+            </Private>
+          }
+        />
+        <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
+      </Routes>
     </AppShell>
   );
 }

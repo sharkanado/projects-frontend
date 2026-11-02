@@ -33,17 +33,17 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
           onClose();
         }
       }}
-      className="fixed inset-0 m-auto w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-6 shadow-xl [&::backdrop]:bg-stone-900/40"
+      className="fixed inset-0 m-auto w-full max-w-sm rounded-2xl border border-line bg-white p-6 shadow-xl [&::backdrop]:bg-night/50"
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold tracking-wide text-stone-500 uppercase">
+        <h2 className="text-xs font-bold tracking-[0.16em] text-cta uppercase">
           {title}
         </h2>
         <button
           type="button"
           onClick={onClose}
           aria-label="Zamknij"
-          className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100"
+          className="rounded-lg p-1.5 text-stone-600 hover:bg-cta-soft"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -53,7 +53,11 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
             strokeWidth={1.8}
             stroke="currentColor"
           >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M6 18 18 6M6 6l12 12"
+            />
           </svg>
         </button>
       </div>

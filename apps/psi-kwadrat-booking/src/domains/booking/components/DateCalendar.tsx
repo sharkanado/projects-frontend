@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { addMonths, isSameDay, startOfMonth } from "@/domains/booking/dateUtils";
+import {
+  addMonths,
+  isSameDay,
+  startOfMonth,
+} from "@/domains/booking/dateUtils";
 
 const WEEKDAY_LABELS = ["Pon", "Wt", "Śr", "Czw", "Pt", "Sob", "Nd"];
 const MONTH_LABELS = [
@@ -24,8 +28,15 @@ type DateCalendarProps = {
   maxDate: Date;
 };
 
-export function DateCalendar({ value, onChange, minDate, maxDate }: DateCalendarProps) {
-  const [viewMonth, setViewMonth] = useState(() => startOfMonth(value ?? minDate));
+export function DateCalendar({
+  value,
+  onChange,
+  minDate,
+  maxDate,
+}: DateCalendarProps) {
+  const [viewMonth, setViewMonth] = useState(() =>
+    startOfMonth(value ?? minDate),
+  );
 
   useEffect(() => {
     if (!value) {
@@ -64,19 +75,19 @@ export function DateCalendar({ value, onChange, minDate, maxDate }: DateCalendar
           type="button"
           disabled={!canGoPrev}
           onClick={() => setViewMonth((current) => addMonths(current, -1))}
-          className="rounded-lg p-2 text-stone-600 hover:bg-stone-100 disabled:opacity-30 disabled:hover:bg-transparent"
+          className="rounded-lg p-2 text-stone-600 hover:bg-cta-soft disabled:opacity-30 disabled:hover:bg-transparent"
           aria-label="Poprzedni miesiąc"
         >
           ‹
         </button>
-        <span className="text-sm font-semibold text-stone-700">
+        <span className="font-display text-sm font-bold text-ink">
           {MONTH_LABELS[viewMonth.getMonth()]} {viewMonth.getFullYear()}
         </span>
         <button
           type="button"
           disabled={!canGoNext}
           onClick={() => setViewMonth((current) => addMonths(current, 1))}
-          className="rounded-lg p-2 text-stone-600 hover:bg-stone-100 disabled:opacity-30 disabled:hover:bg-transparent"
+          className="rounded-lg p-2 text-stone-600 hover:bg-cta-soft disabled:opacity-30 disabled:hover:bg-transparent"
           aria-label="Następny miesiąc"
         >
           ›
@@ -95,7 +106,9 @@ export function DateCalendar({ value, onChange, minDate, maxDate }: DateCalendar
             return <span key={`blank-${index}`} />;
           }
 
-          const disabled = date.getTime() < minDate.getTime() || date.getTime() > maxDate.getTime();
+          const disabled =
+            date.getTime() < minDate.getTime() ||
+            date.getTime() > maxDate.getTime();
           const selected = value ? isSameDay(date, value) : false;
 
           return (
@@ -106,10 +119,10 @@ export function DateCalendar({ value, onChange, minDate, maxDate }: DateCalendar
               onClick={() => onChange(date)}
               className={`aspect-square rounded-lg text-sm ${
                 selected
-                  ? "bg-stone-900 text-white"
+                  ? "bg-cta text-white"
                   : disabled
                     ? "text-stone-300"
-                    : "text-stone-700 hover:bg-stone-100"
+                    : "text-stone-700 hover:bg-cta-soft"
               }`}
             >
               {date.getDate()}
