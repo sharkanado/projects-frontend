@@ -21,7 +21,11 @@ import {
 type AuthContextValue = {
   configured: boolean;
   user: User | null;
+  /** True when the account has the `admin` custom claim (UI hint only; the API enforces it). */
+  isAdmin: boolean;
   loading: boolean;
+  /** Re-reads the account permissions from the server (after an admin grant). */
+  refreshPermissions: () => Promise<boolean>;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
   logOut: () => Promise<void>;
@@ -32,6 +36,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const configured = isFirebaseAuthConfigured();
   const [user, setUser] = useState<User | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(configured);
 
   useEffect(() => {
@@ -40,8 +45,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     return onAuthStateChanged(getFirebaseAuth(), (nextUser) => {
-      setUser(nextUser);
-      setLoading(false);
+      void (async () => {
+        let admin = false;
+        if (nextUser) {
+          try {
+            admin = (await nextUser.getIdTokenResult()).claims.admin === true;
+          } catch {
+            admin = false;
+          }
+        }
+        setUser(nextUser);
+        setIsAdmin(admin);
+        setLoading(false);
+      })();
     });
   }, [configured]);
 
@@ -49,7 +65,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       configured,
       user,
+      isAdmin,
       loading,
+      async refreshPermissions() {
+        const current = getFirebaseAuth().currentUser;
+        if (!current) {
+          return false;
+        }
+        await current.getIdToken(true);
+        const admin = (await current.getIdTokenResult()).claims.admin === true;
+        setIsAdmin(admin);
+        return admin;
+      },
       async signIn(email, password) {
         await signInWithEmailAndPassword(getFirebaseAuth(), email, password);
       },
@@ -64,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await signOut(getFirebaseAuth());
       },
     }),
-    [configured, loading, user],
+    [configured, isAdmin, loading, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

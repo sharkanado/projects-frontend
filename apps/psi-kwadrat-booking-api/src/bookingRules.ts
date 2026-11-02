@@ -61,10 +61,15 @@ export function nowInBusinessZone(now: Date = new Date()): {
 
 export type BookingInput = { date: string; startHour: number; endHour: number };
 
-/** Returns an error message (Polish, shown to the user) or null if valid. */
-export function validateBooking(
+/**
+ * Shared checks: valid date, whole hours inside opening hours, not in the past.
+ * `windowDays` limits how far ahead the date may be; `null` means no limit.
+ * Returns an error message (Polish, shown to the user) or null if valid.
+ */
+function validateSlotRange(
   input: BookingInput,
-  now: Date = new Date(),
+  now: Date,
+  windowDays: number | null,
 ): string | null {
   const { date, startHour, endHour } = input;
 
@@ -85,10 +90,26 @@ export function validateBooking(
   const daysAhead = dayNumber(date) - dayNumber(today.date);
 
   if (daysAhead < 0 || (daysAhead === 0 && startHour <= today.hour)) {
-    return "Nie można zarezerwować terminu z przeszłości.";
+    return "Nie można wybrać terminu z przeszłości.";
   }
-  if (daysAhead > BOOKING_WINDOW_DAYS - 1) {
-    return `Rezerwować można do ${BOOKING_WINDOW_DAYS} dni naprzód.`;
+  if (windowDays !== null && daysAhead > windowDays - 1) {
+    return `Rezerwować można do ${windowDays} dni naprzód.`;
   }
   return null;
+}
+
+/** Customer bookings: limited to the 30-day booking window. */
+export function validateBooking(
+  input: BookingInput,
+  now: Date = new Date(),
+): string | null {
+  return validateSlotRange(input, now, BOOKING_WINDOW_DAYS);
+}
+
+/** Admin blocks: any date in the future, no booking-window limit. */
+export function validateBlock(
+  input: BookingInput,
+  now: Date = new Date(),
+): string | null {
+  return validateSlotRange(input, now, null);
 }

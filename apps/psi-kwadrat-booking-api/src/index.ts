@@ -4,10 +4,10 @@ import express from "express";
 import { FieldValue } from "firebase-admin/firestore";
 import { getDb, getFirebaseStatus } from "./firebase.js";
 import { getAuthedUser, requireAuth } from "./middleware/requireAuth.js";
+import { adminRouter } from "./adminRoutes.js";
+import { listEvents } from "./events.js";
+import { sendError } from "./httpErrors.js";
 import {
-  BookingNotFoundError,
-  CannotCancelError,
-  SlotTakenError,
   cancelBooking,
   createBooking,
   getTakenHours,
@@ -31,6 +31,7 @@ app.use(
   }),
 );
 app.use(express.json());
+app.use("/api/admin", adminRouter);
 
 app.get("/api/health", (_req, res) => {
   const firebase = getFirebaseStatus();
@@ -101,19 +102,6 @@ app.post("/api/users/register", requireAuth, async (req, res) => {
   }
 });
 
-function fail(res: express.Response, error: unknown, fallback: string) {
-  if (error instanceof SlotTakenError) {
-    res.status(409).json({ error: error.message });
-  } else if (error instanceof BookingNotFoundError) {
-    res.status(404).json({ error: error.message });
-  } else if (error instanceof CannotCancelError) {
-    res.status(409).json({ error: error.message });
-  } else {
-    console.error(error);
-    res.status(500).json({ error: fallback });
-  }
-}
-
 // Booked hours for the bookable window. Public: contains no personal data.
 app.get("/api/availability", async (_req, res) => {
   const firebase = getFirebaseStatus();
@@ -130,7 +118,23 @@ app.get("/api/availability", async (_req, res) => {
   try {
     res.json({ from, to, taken: await getTakenHours(from, to) });
   } catch (error) {
-    fail(res, error, "Nie udało się pobrać dostępności.");
+    sendError(res, error, "Nie udało się pobrać dostępności.");
+  }
+});
+
+// Upcoming Kalendarium events. Public: contains no personal data.
+app.get("/api/events", async (_req, res) => {
+  const firebase = getFirebaseStatus();
+  if (!firebase.configured) {
+    res
+      .status(503)
+      .json({ error: firebase.error ?? "Firebase is not configured" });
+    return;
+  }
+  try {
+    res.json({ events: await listEvents(nowInBusinessZone().date) });
+  } catch (error) {
+    sendError(res, error, "Nie udało się pobrać wydarzeń.");
   }
 });
 
@@ -139,7 +143,7 @@ app.get("/api/bookings", requireAuth, async (_req, res) => {
   try {
     res.json({ bookings: await listUserBookings(user.uid) });
   } catch (error) {
-    fail(res, error, "Nie udało się pobrać rezerwacji.");
+    sendError(res, error, "Nie udało się pobrać rezerwacji.");
   }
 });
 
@@ -161,7 +165,7 @@ app.post("/api/bookings", requireAuth, async (req, res) => {
   try {
     res.status(201).json({ booking: await createBooking(user.uid, input) });
   } catch (error) {
-    fail(res, error, "Nie udało się utworzyć rezerwacji.");
+    sendError(res, error, "Nie udało się utworzyć rezerwacji.");
   }
 });
 
@@ -170,7 +174,7 @@ app.delete("/api/bookings/:id", requireAuth, async (req, res) => {
   try {
     res.json({ booking: await cancelBooking(user.uid, String(req.params.id)) });
   } catch (error) {
-    fail(res, error, "Nie udało się anulować rezerwacji.");
+    sendError(res, error, "Nie udało się anulować rezerwacji.");
   }
 });
 

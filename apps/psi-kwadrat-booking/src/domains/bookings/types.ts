@@ -10,6 +10,7 @@ export type Booking = {
   status: BookingStatus;
   createdAt: string | null;
   cancelledAt: string | null;
+  cancelledBy: "customer" | "admin" | null;
 };
 
 export type NewBooking = {

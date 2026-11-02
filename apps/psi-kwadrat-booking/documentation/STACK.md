@@ -1,6 +1,6 @@
 ---
-version: 1.0
-updated: 05.10.2026
+version: 1.1
+updated: 02.11.2026
 ---
 
 # Technology Stack
@@ -10,15 +10,15 @@ Reflects what is already in `projects-frontend` (Turborepo + pnpm).
 ## Frontend (`apps/psi-kwadrat-booking`)
 
 - **React 19 + Vite 7** - SPA, dev server on port 3002
-- **React Router 7** - routes: public pages plus `/zarezerwuj-termin`, `/rezerwacje`, `/dane`
+- **React Router 7** - routes: public pages plus `/zarezerwuj-termin`, `/rezerwacje`, `/dane`, `/kalendarium` (public) and `/admin` (admins only)
 - **Tailwind CSS 4** (`@tailwindcss/vite`, shared `@repo/tailwind-config`)
 - **Firebase Auth (client SDK)** - login only; all data goes through the API
 - **TypeScript 5.9**, ESLint with `--max-warnings 0`
 
 ## Backend (`apps/psi-kwadrat-booking-api`)
 
-- **Express 4** - verifies Firebase ID tokens (`requireAuth`), exposes `/api/health`, `/api/me`, `/api/users/register`
-- **Firebase Admin + Firestore** - users collection; bookings collection to be added
+- **Express 4** - verifies Firebase ID tokens (`requireAuth`); `requireAdmin` additionally requires the custom claim `admin`. Routes: `/api/health`, `/api/me`, `/api/users/register`, `/api/availability`, `/api/bookings`, `/api/admin/*` (see [BOOKING_API.md](./BOOKING_API.md))
+- **Firebase Admin + Firestore** - collections `users`, `bookings`, `slots`, `blocks`, `events`. Admin rights are Firebase custom claims, granted with `pnpm --filter psi-kwadrat-booking-api set-admin <email>`
 - CORS restricted to the frontend origin
 
 ## Tooling

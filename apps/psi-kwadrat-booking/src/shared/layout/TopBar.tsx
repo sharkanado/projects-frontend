@@ -39,7 +39,7 @@ export function TopBar({
 
           <nav
             aria-label="Główna nawigacja"
-            className="hidden items-center gap-8 lg:flex xl:gap-9"
+            className="hidden items-center gap-7 xl:flex xl:gap-9"
           >
             {items.map((item) => (
               <button
@@ -75,7 +75,7 @@ export function TopBar({
               type="button"
               onClick={onMenuClick}
               aria-label="Otwórz menu"
-              className="rounded-full p-2 text-ink hover:bg-cta-soft lg:hidden"
+              className="rounded-full p-2 text-ink hover:bg-cta-soft xl:hidden"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"

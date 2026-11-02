@@ -1,6 +1,6 @@
 ---
-version: 1.0
-updated: 05.10.2026
+version: 1.1
+updated: 02.11.2026
 ---
 
 # Application Domains
@@ -31,14 +31,29 @@ Frontend domains live in `src/domains/<name>`; each exports through `index.ts`.
 
 ## 5. Bookings (`bookings`)
 
-**Responsibility:** the user's reservations list; cancel according to the policy on Cennik.
+**Responsibility:** the user's reservations list (upcoming / history); cancel any time before the booking starts. A cancellation policy from the owner is still open.
 
-## 6. Payments (future)
+## 6. Admin (`admin`)
+
+**Responsibility:** the owner's panel at `/admin`: see and cancel any reservation, block and unblock hours or whole days.
+**Key concepts:** `AdminPage` is a shell with a section menu generated from `ADMIN_SECTIONS` (`sections.tsx`): Rezerwacje, Blokady terminów, Klienci (+ customer page). Hooks `useAdminBookings`, `useBlocks`, `useCustomers`; `ConfirmAction` (inline "are you sure?"). New sections (planned: Karnety) are added as one entry in that list, see [ADMIN_PANEL.md](./ADMIN_PANEL.md). Guarded twice: `RequireAdmin` in the UI (cosmetic) and `requireAdmin` in the API (the real check, Firebase custom claim `admin`).
+**Out of scope:** creating bookings for customers, notifications. Details in [ADMIN_PANEL.md](./ADMIN_PANEL.md).
+
+## 7. Events (`events`)
+
+**Responsibility:** the public **Kalendarium** page (`/kalendarium`): upcoming seminars, workshops and other events, each with a date, optional time/place/description and a link (usually a Facebook event). Managed by the owner in the admin panel (section "Kalendarium", see [ADMIN_PANEL.md](./ADMIN_PANEL.md)).
+**Key concepts:** `EventsPage`, `EventCard`, `EventDateBadge`, `useUpcomingEvents`; sorting and month grouping in `format.ts`. The API validates input in `eventRules.ts`.
+**Out of scope:** sign-ups, images, repeating events.
+
+## 8. Payments (future)
 
 Not in MVP. Booking should carry a `paymentStatus` field from day one (`unpaid` | `paid`) so payments can be added without migration.
 
 ## Data model (Firestore, proposed)
 
 - `users/{uid}`: firstName, lastName, phone
-- `bookings/{id}`: uid, date (YYYY-MM-DD), startHour, endHour, status (`confirmed` | `cancelled`), paymentStatus, createdAt
+- `bookings/{id}`: uid, date (YYYY-MM-DD), startHour, endHour, hours, priceTotal, status (`confirmed` | `cancelled`), createdAt, cancelledAt, cancelledBy (`customer` | `admin`); `paymentStatus` is still to be added
   - Overlap check happens **server-side in a transaction**, never only in the UI.
+- `slots/{date}_{HH}`: one document per unavailable hour. Created by a booking (`bookingId`, `uid`) or by a block (`type: "block"`, `blockId`). Existence of the document is what makes an hour unavailable, so bookings and blocks can never overlap.
+- `events/{id}`: title, date (YYYY-MM-DD), time (HH:MM, optional), location, description, url (https only), createdBy, createdAt, updatedAt. Read publicly through `/api/events`; written only through `/api/admin/events`.
+- `blocks/{id}`: date, startHour, endHour, reason (private to the admin), createdBy, createdAt. Whole day = hours 6..23.

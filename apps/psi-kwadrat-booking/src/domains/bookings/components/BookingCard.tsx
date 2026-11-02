@@ -79,7 +79,11 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
 
         <div className="shrink-0 text-right">
           {cancelled ? (
-            <Tag tone="red">Anulowana</Tag>
+            <Tag tone="red">
+              {booking.cancelledBy === "admin"
+                ? "Anulowana przez salon"
+                : "Anulowana"}
+            </Tag>
           ) : upcoming ? (
             <Tag tone="green">Potwierdzona</Tag>
           ) : null}

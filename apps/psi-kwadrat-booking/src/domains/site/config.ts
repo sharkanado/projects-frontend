@@ -35,10 +35,12 @@ export const ROUTES = {
   home: "/",
   pricing: "/cennik",
   about: "/o-nas",
+  events: "/kalendarium",
   contact: "/kontakt",
   book: "/zarezerwuj-termin",
   bookings: "/rezerwacje",
   account: "/dane",
+  admin: "/admin",
 } as const;
 
 export function isPlaceholder(value: string): boolean {

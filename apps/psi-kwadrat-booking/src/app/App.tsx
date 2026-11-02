@@ -14,6 +14,9 @@ import {
 import { isPlaceholder } from "@/domains/site/config";
 import { usePageTitle } from "@/domains/site/usePageTitle";
 import { AppShell } from "@/shared/layout";
+import { AdminPage } from "@/domains/admin";
+import { EventsPage } from "@/domains/events";
+import { RequireAdmin } from "@/app/RequireAdmin";
 import { RequireAuth } from "@/app/RequireAuth";
 import { useAppNavigation } from "@/app/useAppNavigation";
 
@@ -21,6 +24,7 @@ const FOOTER_LINKS = [
   { label: "Strona główna", to: ROUTES.home },
   { label: "Cennik", to: ROUTES.pricing },
   { label: "O nas", to: ROUTES.about },
+  { label: "Kalendarium", to: ROUTES.events },
   { label: "Kontakt", to: ROUTES.contact },
 ];
 
@@ -63,6 +67,7 @@ export default function App() {
         <Route path={ROUTES.home} element={<HomePage />} />
         <Route path={ROUTES.pricing} element={<PricingPage />} />
         <Route path={ROUTES.about} element={<AboutPage />} />
+        <Route path={ROUTES.events} element={<EventsPage />} />
         <Route path={ROUTES.contact} element={<ContactPage />} />
         <Route
           path={ROUTES.book}
@@ -85,6 +90,16 @@ export default function App() {
           element={
             <Private title="Moje dane">
               <AccountPage />
+            </Private>
+          }
+        />
+        <Route
+          path={`${ROUTES.admin}/*`}
+          element={
+            <Private title="Panel salki">
+              <RequireAdmin>
+                <AdminPage />
+              </RequireAdmin>
             </Private>
           }
         />

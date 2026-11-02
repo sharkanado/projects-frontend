@@ -29,6 +29,7 @@ export async function requireAuth(
     const user: AuthedUser = {
       uid: decoded.uid,
       email: decoded.email ?? null,
+      admin: decoded.admin === true,
     };
     res.locals.user = user;
     next();

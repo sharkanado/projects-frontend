@@ -2,10 +2,13 @@ import { getFirebaseAuth } from "@/shared/firebase/client";
 
 export class ApiError extends Error {
   status: number;
+  /** Parsed JSON body of the error response, if any. */
+  data: unknown;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, data: unknown = null) {
     super(message);
     this.status = status;
+    this.data = data;
   }
 }
 
@@ -35,7 +38,7 @@ export async function apiFetch<T>(
       typeof data.error === "string"
         ? data.error
         : `Request failed (${response.status})`;
-    throw new ApiError(response.status, message);
+    throw new ApiError(response.status, message, data);
   }
 
   return data as T;

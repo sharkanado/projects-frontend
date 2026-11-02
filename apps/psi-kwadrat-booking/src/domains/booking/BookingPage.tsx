@@ -251,7 +251,8 @@ export function BookingPage() {
                 Dostępna
               </span>
               <span className="flex items-center gap-1.5">
-                <i className="h-2.5 w-2.5 rounded-[3px] bg-[#e8e3e1]" /> Zajęta
+                <i className="h-2.5 w-2.5 rounded-[3px] bg-[#e8e3e1]" />{" "}
+                Niedostępna
               </span>
               <span className="w-full sm:ml-auto sm:w-auto">
                 Przeciągnij, aby zaznaczyć kilka godzin.

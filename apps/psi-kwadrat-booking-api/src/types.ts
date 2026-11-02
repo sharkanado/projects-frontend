@@ -1,6 +1,8 @@
 export type AuthedUser = {
   uid: string;
   email: string | null;
+  /** Firebase custom claim `admin`, set with `pnpm set-admin <email>`. */
+  admin: boolean;
 };
 
 export type UserProfile = {

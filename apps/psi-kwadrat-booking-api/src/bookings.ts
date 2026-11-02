@@ -10,6 +10,8 @@ import {
 
 export type BookingStatus = "confirmed" | "cancelled";
 
+export type CancelledBy = "customer" | "admin";
+
 export type Booking = {
   id: string;
   date: string; // YYYY-MM-DD
@@ -20,7 +22,16 @@ export type Booking = {
   status: BookingStatus;
   createdAt: string | null;
   cancelledAt: string | null;
+  cancelledBy: CancelledBy | null;
 };
+
+export type Customer = {
+  name: string;
+  phone: string | null;
+  email: string | null;
+};
+
+export type AdminBooking = Booking & { customer: Customer };
 
 export class SlotTakenError extends Error {
   constructor() {
@@ -36,10 +47,10 @@ export class BookingNotFoundError extends Error {
 
 export class CannotCancelError extends Error {}
 
-const bookings = () => getDb().collection("bookings");
-const slots = () => getDb().collection("slots");
+export const bookings = () => getDb().collection("bookings");
+export const slots = () => getDb().collection("slots");
 
-function slotId(date: string, hour: number): string {
+export function slotId(date: string, hour: number): string {
   return `${date}_${hourKey(hour)}`;
 }
 
@@ -49,7 +60,10 @@ function toIso(value: unknown): string | null {
     : null;
 }
 
-function toBooking(id: string, data: FirebaseFirestore.DocumentData): Booking {
+export function toBooking(
+  id: string,
+  data: FirebaseFirestore.DocumentData,
+): Booking {
   return {
     id,
     date: data.date,
@@ -60,6 +74,7 @@ function toBooking(id: string, data: FirebaseFirestore.DocumentData): Booking {
     status: data.status,
     createdAt: toIso(data.createdAt),
     cancelledAt: toIso(data.cancelledAt),
+    cancelledBy: data.cancelledBy ?? null,
   };
 }
 
@@ -150,6 +165,7 @@ export async function cancelBooking(
     tx.update(ref, {
       status: "cancelled" satisfies BookingStatus,
       cancelledAt: FieldValue.serverTimestamp(),
+      cancelledBy: "customer" satisfies CancelledBy,
     });
   });
 
@@ -176,4 +192,120 @@ export async function getTakenHours(
     hours.sort((a, b) => a - b);
   }
   return result;
+}
+
+/** Customer details for the admin views, looked up from users/{uid}. */
+async function loadCustomers(uids: string[]): Promise<Map<string, Customer>> {
+  const result = new Map<string, Customer>();
+  const unique = [...new Set(uids)];
+  if (unique.length === 0) {
+    return result;
+  }
+  const snaps = await getDb().getAll(
+    ...unique.map((uid) => getDb().collection("users").doc(uid)),
+  );
+  snaps.forEach((snap, index) => {
+    const uid = unique[index] ?? "";
+    const data = snap.data();
+    const name = data
+      ? `${data.firstName ?? ""} ${data.lastName ?? ""}`.trim()
+      : "";
+    result.set(uid, {
+      name: name || "(brak danych klienta)",
+      phone: data?.phone ?? null,
+      email: data?.email ?? null,
+    });
+  });
+  return result;
+}
+
+const NO_CUSTOMER: Customer = {
+  name: "(brak danych klienta)",
+  phone: null,
+  email: null,
+};
+
+export async function toAdminBookings(
+  docs: FirebaseFirestore.QueryDocumentSnapshot[],
+): Promise<AdminBooking[]> {
+  const customers = await loadCustomers(docs.map((doc) => doc.data().uid));
+  return docs
+    .map((doc) => ({
+      ...toBooking(doc.id, doc.data()),
+      customer: customers.get(doc.data().uid) ?? NO_CUSTOMER,
+    }))
+    .sort((a, b) =>
+      a.date === b.date ? a.startHour - b.startHour : a.date < b.date ? -1 : 1,
+    );
+}
+
+/** All bookings (any customer) with a date in [from, to]. */
+export async function listAllBookings(
+  from: string,
+  to: string,
+): Promise<AdminBooking[]> {
+  const snap = await bookings()
+    .where("date", ">=", from)
+    .where("date", "<=", to)
+    .get();
+  return toAdminBookings(snap.docs);
+}
+
+export async function getAdminBookingsByIds(
+  ids: string[],
+): Promise<AdminBooking[]> {
+  if (ids.length === 0) {
+    return [];
+  }
+  const snaps = await getDb().getAll(...ids.map((id) => bookings().doc(id)));
+  return toAdminBookings(
+    snaps.filter(
+      (snap) => snap.exists,
+    ) as FirebaseFirestore.QueryDocumentSnapshot[],
+  );
+}
+
+/** Admin cancel: any customer's booking that has not finished yet. */
+export async function adminCancelBooking(
+  bookingId: string,
+  now: Date = new Date(),
+): Promise<AdminBooking> {
+  const db = getDb();
+  const ref = bookings().doc(bookingId);
+
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const data = snap.data();
+
+    if (!snap.exists || !data) {
+      throw new BookingNotFoundError();
+    }
+    if (data.status !== "confirmed") {
+      throw new CannotCancelError("Ta rezerwacja jest już anulowana.");
+    }
+
+    const today = nowInBusinessZone(now);
+    const daysAhead = dayNumber(data.date) - dayNumber(today.date);
+    // endHour is inclusive, so the booking is over once the clock passes it
+    if (daysAhead < 0 || (daysAhead === 0 && today.hour > data.endHour)) {
+      throw new CannotCancelError(
+        "Nie można anulować rezerwacji, która już się zakończyła.",
+      );
+    }
+
+    for (let hour = data.startHour; hour <= data.endHour; hour++) {
+      tx.delete(slots().doc(slotId(data.date, hour)));
+    }
+    tx.update(ref, {
+      status: "cancelled" satisfies BookingStatus,
+      cancelledAt: FieldValue.serverTimestamp(),
+      cancelledBy: "admin" satisfies CancelledBy,
+    });
+  });
+
+  const [updated] = await getAdminBookingsByIds([bookingId]);
+  if (!updated) {
+    throw new BookingNotFoundError();
+  }
+  return updated;
 }
