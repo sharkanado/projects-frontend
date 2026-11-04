@@ -20,6 +20,7 @@ Frontend and backend are a single **Astro 7** app (see ADR-8). There is no separ
 - **Firebase Admin + Firestore** - collections `users`, `bookings`, `slots`, `blocks`, `events`. Admin rights are Firebase custom claims, granted with `pnpm --filter psi-kwadrat-booking set-admin <email>`.
 - **Firebase Auth (client SDK)** - login only; all data goes through the API. The session lives in a small module-level store (`src/domains/auth/useAuth.ts`) shared by all islands.
 - **Tailwind CSS 4** (`@tailwindcss/vite`, shared `@repo/tailwind-config`), global styles in `src/styles/global.css`.
+- **Fonts** Manrope and DM Sans, self-hosted via `@fontsource-variable/*` (imported in `global.css`), so visitors never contact Google Fonts.
 - **TypeScript 5.9**, `astro check` for types, ESLint with `--max-warnings 0`.
 
 ## Configuration

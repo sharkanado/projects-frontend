@@ -28,4 +28,4 @@ Make someone an admin: `pnpm --filter psi-kwadrat-booking set-admin <email>`.
 
 ## Documentation
 
-[STACK.md](documentation/STACK.md) (technology, configuration, deployment) · [ADR.md](documentation/ADR.md) (decisions, ADR-8 is the move to Astro) · [DOMAINS.md](documentation/DOMAINS.md) · [BOOKING_API.md](documentation/BOOKING_API.md) · [ADMIN_PANEL.md](documentation/ADMIN_PANEL.md) · [MVP.md](documentation/MVP.md) · [BRAND_GUIDELINES.md](documentation/BRAND_GUIDELINES.md)
+[STACK.md](documentation/STACK.md) (technology, configuration, deployment) · [ADR.md](documentation/ADR.md) (decisions, ADR-8 is the move to Astro) · [DOMAINS.md](documentation/DOMAINS.md) · [BOOKING_API.md](documentation/BOOKING_API.md) · [ADMIN_PANEL.md](documentation/ADMIN_PANEL.md) · [MVP.md](documentation/MVP.md) · [BRAND_GUIDELINES.md](documentation/BRAND_GUIDELINES.md) · [LEGAL.md](documentation/LEGAL.md) (RODO, cookies, payments)

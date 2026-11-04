@@ -21,7 +21,7 @@ The project is one **Astro** app (see [STACK.md](./STACK.md), ADR-8). Domain UI 
 
 ## 3. Account (`account`)
 
-**Responsibility:** profile (first name, last name, phone) via `/api/me` and `/api/users/register`.
+**Responsibility:** profile (first name, last name, phone) via `/api/me` and `/api/users/register`. Signup requires ticking a regulamin checkbox; `register` rejects requests without `termsAccepted: true` and stores `termsAcceptedAt` on the user document.
 
 ## 4. Booking (`booking`)
 

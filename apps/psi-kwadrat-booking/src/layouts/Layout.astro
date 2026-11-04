@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import { CookieNotice } from "@/app/CookieNotice";
 import { SiteHeader } from "@/app/SiteHeader";
 import { BUSINESS, ROUTES, isPlaceholder } from "@/domains/site/config";
 import { Footer } from "@/shared/layout/Footer";
@@ -25,6 +26,9 @@ const footerLinks = [
   { label: "O nas", to: ROUTES.about },
   { label: "Kalendarium", to: ROUTES.events },
   { label: "Kontakt", to: ROUTES.contact },
+  { label: "Regulamin", to: ROUTES.terms },
+  { label: "Polityka prywatności", to: ROUTES.privacy },
+  { label: "Cookies", to: ROUTES.cookies },
 ];
 const contactLine = isPlaceholder(BUSINESS.phone)
   ? "Kontakt: zobacz zakładkę Kontakt"
@@ -40,12 +44,6 @@ const contactLine = isPlaceholder(BUSINESS.phone)
     <meta name="theme-color" content="#fffaf8" />
     <link rel="icon" type="image/png" sizes="64x64" href="/images/favicon-64.png" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
     <title>{pageTitle}</title>
     <ClientRouter />
   </head>
@@ -66,5 +64,6 @@ const contactLine = isPlaceholder(BUSINESS.phone)
         bookPath={ROUTES.book}
       />
     </div>
+    <CookieNotice client:load transition:persist="cookie-notice" />
   </body>
 </html>

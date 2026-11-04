@@ -10,6 +10,7 @@ export function useAuthForm() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
 
@@ -21,6 +22,10 @@ export function useAuthForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAuthError(null);
+    if (mode === "signup" && !acceptTerms) {
+      setAuthError("Zaakceptuj regulamin, aby założyć konto.");
+      return;
+    }
     setAuthBusy(true);
 
     try {
@@ -30,7 +35,12 @@ export function useAuthForm() {
         await signUp(email, password);
         await apiFetch("/api/users/register", {
           method: "POST",
-          body: JSON.stringify({ firstName, lastName, phone }),
+          body: JSON.stringify({
+            firstName,
+            lastName,
+            phone,
+            termsAccepted: acceptTerms,
+          }),
         });
       }
     } catch (error) {
@@ -55,6 +65,8 @@ export function useAuthForm() {
     setLastName,
     phone,
     setPhone,
+    acceptTerms,
+    setAcceptTerms,
     authError,
     authBusy,
     handleSubmit,

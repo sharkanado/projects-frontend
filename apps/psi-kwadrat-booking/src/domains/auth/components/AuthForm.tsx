@@ -1,3 +1,4 @@
+import { ROUTES } from "@/domains/site/config";
 import { useAuthForm } from "@/domains/auth/hooks/useAuthForm";
 import { Arrow, FIELD_CLASS, Label, buttonClass } from "@/shared/ui";
 
@@ -15,6 +16,8 @@ export function AuthForm() {
     setLastName,
     phone,
     setPhone,
+    acceptTerms,
+    setAcceptTerms,
     authError,
     authBusy,
     handleSubmit,
@@ -111,6 +114,39 @@ export function AuthForm() {
             required
           />
         </label>
+
+        {mode === "signup" && (
+          <label className="flex items-start gap-3 text-[13px] leading-6 text-muted">
+            <input
+              type="checkbox"
+              checked={acceptTerms}
+              onChange={(event) => setAcceptTerms(event.target.checked)}
+              required
+              className="mt-1 h-4 w-4 shrink-0 accent-cta"
+            />
+            <span>
+              Zapoznałem(-am) się z{" "}
+              <a
+                href={ROUTES.terms}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-cta underline underline-offset-4"
+              >
+                regulaminem
+              </a>{" "}
+              i akceptuję go. Informacje o przetwarzaniu danych znajdziesz w{" "}
+              <a
+                href={ROUTES.privacy}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-cta underline underline-offset-4"
+              >
+                polityce prywatności
+              </a>
+              .
+            </span>
+          </label>
+        )}
 
         {authError && (
           <p role="alert" className="text-sm text-red-700">

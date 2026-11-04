@@ -5,6 +5,8 @@ export const PRICE_PER_HOUR = 60; // zł, keep in sync with the API (bookingRule
 
 export const BUSINESS = {
   name: "Psi Kwadrat",
+  legalName: PLACEHOLDER, // full name of the business as registered (CEIDG/KRS)
+  nip: PLACEHOLDER,
   pricePerHour: String(PRICE_PER_HOUR),
   areaM2: 35,
   phone: PLACEHOLDER,
@@ -37,6 +39,9 @@ export const ROUTES = {
   about: "/o-nas",
   events: "/kalendarium",
   contact: "/kontakt",
+  privacy: "/polityka-prywatnosci",
+  terms: "/regulamin",
+  cookies: "/cookies",
   book: "/zarezerwuj-termin",
   bookings: "/rezerwacje",
   account: "/dane",

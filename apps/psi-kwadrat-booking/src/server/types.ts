@@ -11,5 +11,7 @@ export type UserProfile = {
   firstName: string;
   lastName: string;
   phone: string;
+  /** When the user accepted the regulamin at signup (proof of acceptance). */
+  termsAcceptedAt: FirebaseFirestore.FieldValue;
   createdAt: FirebaseFirestore.FieldValue;
 };

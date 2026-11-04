@@ -11,7 +11,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const body = (await readJson(request)) as Record<string, unknown> | null;
-  const { firstName, lastName, phone } = body ?? {};
+  const { firstName, lastName, phone, termsAccepted } = body ?? {};
 
   if (
     typeof firstName !== "string" ||
@@ -23,6 +23,9 @@ export const POST: APIRoute = async ({ request }) => {
   ) {
     return json({ error: "firstName, lastName, and phone are required" }, 400);
   }
+  if (termsAccepted !== true) {
+    return json({ error: "The terms must be accepted" }, 400);
+  }
 
   const profile: UserProfile = {
     uid: user.uid,
@@ -30,6 +33,7 @@ export const POST: APIRoute = async ({ request }) => {
     firstName: firstName.trim(),
     lastName: lastName.trim(),
     phone: phone.trim(),
+    termsAcceptedAt: FieldValue.serverTimestamp(),
     createdAt: FieldValue.serverTimestamp(),
   };
 
