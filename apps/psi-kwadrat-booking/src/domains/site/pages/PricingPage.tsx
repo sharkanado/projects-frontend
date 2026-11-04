@@ -5,7 +5,6 @@ import {
   Value,
 } from "@/domains/site/components/ui";
 import { BUSINESS, ROUTES } from "@/domains/site/config";
-import { usePageTitle } from "@/domains/site/usePageTitle";
 import { DataRow, Eyebrow, Label, Notice, Panel } from "@/shared/ui";
 
 const FAQ = [
@@ -22,7 +21,6 @@ const FAQ = [
 ];
 
 export function PricingPage() {
-  usePageTitle("Cennik");
 
   return (
     <>

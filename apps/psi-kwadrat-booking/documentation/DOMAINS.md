@@ -5,7 +5,7 @@ updated: 02.11.2026
 
 # Application Domains
 
-Frontend domains live in `src/domains/<name>`; each exports through `index.ts`.
+The project is one **Astro** app (see [STACK.md](./STACK.md), ADR-8). Domain UI lives in `src/domains/<name>` as React components and each domain exports through `index.ts`; Astro pages in `src/pages` compose them. Server-side logic lives in `src/server`.
 
 ## 1. Site (new)
 
@@ -16,7 +16,7 @@ Frontend domains live in `src/domains/<name>`; each exports through `index.ts`.
 ## 2. Authentication (`auth`)
 
 **Responsibility:** Firebase login/registration, session, route guard.
-**Key concepts:** `AuthProvider`, `AuthForm`, redirect-back to the page that required login.
+**Key concepts:** `useAuth` (shared session store), `AuthForm`, redirect-back to the page that required login.
 **Out of scope:** profile data.
 
 ## 3. Account (`account`)
@@ -42,7 +42,7 @@ Frontend domains live in `src/domains/<name>`; each exports through `index.ts`.
 ## 7. Events (`events`)
 
 **Responsibility:** the public **Kalendarium** page (`/kalendarium`): upcoming seminars, workshops and other events, each with a date, optional time/place/description and a link (usually a Facebook event). Managed by the owner in the admin panel (section "Kalendarium", see [ADMIN_PANEL.md](./ADMIN_PANEL.md)).
-**Key concepts:** `EventsPage`, `EventCard`, `EventDateBadge`, `useUpcomingEvents`; sorting and month grouping in `format.ts`. The API validates input in `eventRules.ts`.
+**Key concepts:** `EventsPage` (rendered on the server by `src/pages/kalendarium.astro`), `EventCard`, `EventDateBadge`; sorting and month grouping in `format.ts`. The API validates input in `eventRules.ts`.
 **Out of scope:** sign-ups, images, repeating events.
 
 ## 8. Payments (future)

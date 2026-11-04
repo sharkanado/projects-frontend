@@ -15,17 +15,17 @@ export type AdminSection = {
   /** One line under the heading. */
   description: string;
   /**
-   * Pages of this section, relative to /admin. The first one is the section's
-   * landing page; add detail pages (e.g. "klienci/:uid") after it.
+   * Renders the section. `rest` is the URL after the section segment, split on
+   * "/": empty for the landing page, e.g. ["abc123"] for /admin/klienci/abc123.
    */
-  routes: { path: string; element: ReactNode }[];
+  render: (rest: string[]) => ReactNode;
 };
 
 /**
  * The admin panel menu. To add a feature (for example Karnety):
  *   1. build its page component(s) under src/domains/admin/components,
  *   2. add one entry here,
- *   3. add the API routes under /api/admin in the API's adminRoutes.ts.
+ *   3. add the API routes under src/pages/api/admin/.
  * The menu, routing and active state are generated from this list.
  */
 export const ADMIN_SECTIONS: AdminSection[] = [
@@ -35,7 +35,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     title: "Rezerwacje",
     description:
       "Wszystkie rezerwacje klientów. Możesz je przeszukać i anulować.",
-    routes: [{ path: "rezerwacje", element: <AdminBookingsTab /> }],
+    render: () => <AdminBookingsTab />,
   },
   {
     path: "blokady",
@@ -43,7 +43,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     title: "Blokady terminów",
     description:
       "Zablokuj godziny, całe dni lub dłuższe okresy, np. urlop czy święta.",
-    routes: [{ path: "blokady", element: <AdminBlocksTab /> }],
+    render: () => <AdminBlocksTab />,
   },
   {
     path: "klienci",
@@ -51,10 +51,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     title: "Klienci",
     description:
       "Osoby, które założyły konto. Wejdź w klienta, aby zobaczyć jego rezerwacje.",
-    routes: [
-      { path: "klienci", element: <CustomersTab /> },
-      { path: "klienci/:uid", element: <CustomerPage /> },
-    ],
+    render: ([uid]) => (uid ? <CustomerPage uid={uid} /> : <CustomersTab />),
   },
   {
     path: "kalendarium",
@@ -62,6 +59,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     title: "Kalendarium",
     description:
       "Wydarzenia widoczne dla wszystkich na stronie „Kalendarium”: seminaria, warsztaty i inne.",
-    routes: [{ path: "kalendarium", element: <AdminEventsTab /> }],
+    render: () => <AdminEventsTab />,
   },
 ];

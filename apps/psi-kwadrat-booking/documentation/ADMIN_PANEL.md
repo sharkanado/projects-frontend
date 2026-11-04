@@ -21,14 +21,14 @@ The panel is a small **shell with a section menu** (left on wide screens, wrappi
 ## Getting access
 
 1. The person creates a normal account on the site first (registration form).
-2. From the repo root, with `apps/psi-kwadrat-booking-api/.env` filled in:
+2. From the repo root, with `apps/psi-kwadrat-booking/.env` filled in (the `FIREBASE_*` service-account values):
    ```
-   pnpm --filter psi-kwadrat-booking-api set-admin owner@example.com
+   pnpm --filter psi-kwadrat-booking set-admin owner@example.com
    ```
    To take the permission away again, add `--remove`.
 3. She signs out and in again, or opens `/admin` and clicks **"Sprawdź uprawnienia ponownie"** on the "Brak dostępu" screen (it refreshes her login token without signing out). A "Panel" item now appears in the menu.
 
-Anyone without the permission who opens `/admin` sees "Brak dostępu", and the API answers `403` to every admin request. Admin rights are a Firebase custom claim checked by the API (see ADR-5 in [ADR.md](./ADR.md)); hiding the menu item is only cosmetic.
+Anyone without the permission who opens `/admin` sees "Brak dostępu", and the API answers `403` to every admin request. Admin rights are a Firebase custom claim checked by the server (see ADR-5 in [ADR.md](./ADR.md)); hiding the menu item is only cosmetic.
 
 ## Tab "Rezerwacje"
 
@@ -78,8 +78,8 @@ Manages the events customers see on the public page `/kalendarium` (seminars, wo
 The menu, routes, headings and "active" highlighting are all generated from one list, `ADMIN_SECTIONS` in `src/domains/admin/sections.tsx`. To add a feature:
 
 1. **Page(s):** create the component(s) in `src/domains/admin/components/` (list page, plus a detail page if needed).
-2. **Menu entry:** add one object to `ADMIN_SECTIONS` (`path`, `label`, `title`, `description`, `routes`). The first route is the section's landing page; add detail pages after it (for example `"karnety/:id"`). Nothing else needs touching: `AdminPage` builds the menu and routes from the list.
-3. **API:** add routes in `apps/psi-kwadrat-booking-api/src/adminRoutes.ts` (they are automatically protected by `requireAdmin`), and the logic in its own module next to `blocks.ts` / `customers.ts`.
+2. **Menu entry:** add one object to `ADMIN_SECTIONS` (`path`, `label`, `title`, `description`, `render`). `render(rest)` receives the URL segments after the section, so it can show the list page (`rest` empty) or a detail page (for example `/admin/karnety/abc` gives `["abc"]`). Nothing else needs touching: `/admin/[...section].astro` and `AdminPage` build the menu and pages from the list.
+3. **API:** add endpoints under `src/pages/api/admin/` (call `authenticateAdmin(request)` first, as the existing ones do), and the logic in its own module in `src/server/` next to `blocks.ts` / `customers.ts`.
 4. **Data and rules:** if it changes what customers can do (a Karnet changes how booking and payment work), write the rules down first in [DOMAINS.md](./DOMAINS.md) / an ADR.
 
 Where a Karnet would plug in (not built yet, listed so the layout stays ready for it):
@@ -89,8 +89,8 @@ Where a Karnet would plug in (not built yet, listed so the layout stays ready fo
 
 ## How it works (for developers)
 
-- UI: `src/domains/admin` (`AdminPage` shell, `AdminNav`, `sections.tsx`, `AdminBookingsTab`, `AdminBlocksTab`, `CustomersTab`, `CustomerPage`, `AdminEventsTab`, `AdminBookingRow`, hooks, `api.ts`), guard `src/app/RequireAdmin.tsx`, admin flag from the token claims in `AuthProvider` (`isAdmin`).
-- API: `src/adminRoutes.ts` (router mounted at `/api/admin`), `src/middleware/requireAdmin.ts`, `src/blocks.ts`, `src/customers.ts`, `src/events.ts` + `src/eventRules.ts`, `adminCancelBooking` / `listAllBookings` in `src/bookings.ts`. Endpoint list: [BOOKING_API.md](./BOOKING_API.md).
+- UI: `src/domains/admin` (`AdminPage` shell, `AdminNav`, `sections.tsx`, `AdminBookingsTab`, `AdminBlocksTab`, `CustomersTab`, `CustomerPage`, `AdminEventsTab`, `AdminBookingRow`, hooks, `api.ts`), guard `src/app/RequireAdmin.tsx`, admin flag from the token claims in `useAuth` (`isAdmin`); page: `src/pages/admin/[...section].astro` (unknown sections redirect to the first one).
+- API: endpoints in `src/pages/api/admin/**`, `authenticateAdmin` in `src/server/http.ts`, logic in `src/server/blocks.ts`, `customers.ts`, `events.ts` + `eventRules.ts`, `adminCancelBooking` / `listAllBookings` in `bookings.ts`. Endpoint list: [BOOKING_API.md](./BOOKING_API.md).
 - Data: blocks use the same `slots` documents as bookings, see [DOMAINS.md](./DOMAINS.md) and ADR-6.
 - Customer details come from `users/{uid}`; a booking whose profile is missing shows "(brak danych klienta)".
 - Times use the `Europe/Warsaw` time zone on the server.

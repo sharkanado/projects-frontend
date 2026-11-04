@@ -2,7 +2,7 @@ export type NavItem = {
   key: string;
   label: string;
   active?: boolean;
-  onSelect: () => void;
+  href: string;
 };
 
 type NavDrawerProps = {
@@ -55,13 +55,11 @@ export function NavDrawer({ open, onClose, items }: NavDrawerProps) {
         </div>
         <nav className="mt-6 flex flex-col gap-1">
           {items.map((item) => (
-            <button
+            <a
               key={item.key}
-              type="button"
-              onClick={() => {
-                item.onSelect();
-                onClose();
-              }}
+              href={item.href}
+              onClick={onClose}
+              aria-current={item.active ? "page" : undefined}
               className={`rounded-xl px-3 py-3 text-left text-[15px] font-semibold ${
                 item.active
                   ? "bg-cta-soft text-cta"
@@ -69,7 +67,7 @@ export function NavDrawer({ open, onClose, items }: NavDrawerProps) {
               }`}
             >
               {item.label}
-            </button>
+            </a>
           ))}
         </nav>
       </aside>

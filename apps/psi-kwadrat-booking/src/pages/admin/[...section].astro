@@ -1,0 +1,20 @@
+---
+import { PrivateAdmin } from "@/app/PrivatePages";
+import { ADMIN_SECTIONS } from "@/domains/admin/sections";
+import { ROUTES } from "@/domains/site/config";
+import Layout from "@/layouts/Layout.astro";
+
+export const prerender = false;
+
+const section = Astro.params.section ?? "";
+const known = ADMIN_SECTIONS.some((s) => s.path === section.split("/")[0]);
+if (!known) {
+  return Astro.redirect(`${ROUTES.admin}/${ADMIN_SECTIONS[0].path}`);
+}
+---
+
+<Layout title="Panel salki">
+  <PrivateAdmin client:only="react" section={section}>
+    <p slot="fallback" class="px-5 py-12 text-center text-muted">Wczytywanie...</p>
+  </PrivateAdmin>
+</Layout>

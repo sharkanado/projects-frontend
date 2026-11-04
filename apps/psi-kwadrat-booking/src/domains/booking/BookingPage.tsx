@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { DateCalendar } from "@/domains/booking/components/DateCalendar";
 import {
   HourRangePicker,
@@ -301,12 +300,12 @@ export function BookingPage() {
                     <p className="mt-3 text-sm text-muted">
                       Do zobaczenia w salce!
                     </p>
-                    <Link
-                      to={ROUTES.bookings}
+                    <a
+                      href={ROUTES.bookings}
                       className={buttonClass("primary", "md", "mt-4 w-full")}
                     >
                       Zobacz moje rezerwacje <Arrow />
-                    </Link>
+                    </a>
                   </div>
                 ) : (
                   <>

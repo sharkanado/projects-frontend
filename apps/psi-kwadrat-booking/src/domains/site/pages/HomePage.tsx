@@ -1,8 +1,6 @@
-import { Link } from "react-router-dom";
 import { Container, CtaLink, PhotoSlot } from "@/domains/site/components/ui";
 import { BUSINESS, ROUTES } from "@/domains/site/config";
 import { IMAGES } from "@/domains/site/images";
-import { usePageTitle } from "@/domains/site/usePageTitle";
 import { Arrow, Panel } from "@/shared/ui";
 
 const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(BUSINESS.address)}`;
@@ -76,7 +74,6 @@ const ACTIVITIES = [
 ];
 
 export function HomePage() {
-  usePageTitle("Wynajem salki treningowej dla psów");
 
   return (
     <>
@@ -109,15 +106,15 @@ export function HomePage() {
               >
                 Zarezerwuj swoją godzinę
               </CtaLink>
-              <Link
-                to={ROUTES.about}
+              <a
+                href={ROUTES.about}
                 className="inline-flex items-center gap-2 text-[13px] font-bold text-ink hover:text-cta"
               >
                 Poznaj Psi Kwadrat
                 <span aria-hidden="true" className="text-lg text-cta">
                   ↓
                 </span>
-              </Link>
+              </a>
             </div>
             <div className="mt-9 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#77737c]">
               <span>Wynajem salki</span>
@@ -221,9 +218,9 @@ export function HomePage() {
           </div>
           <div className="mt-8 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr]">
             {ACTIVITIES.map((activity, index) => (
-              <Link
+              <a
                 key={activity.title}
-                to={ROUTES.book}
+                href={ROUTES.book}
                 className={`group relative block overflow-hidden rounded-[22px] bg-[#392c39] text-white ${
                   activity.large
                     ? "h-[300px] sm:col-span-2 sm:h-[340px] lg:col-span-1 lg:h-[360px]"
@@ -259,7 +256,7 @@ export function HomePage() {
                 >
                   ↗
                 </span>
-              </Link>
+              </a>
             ))}
           </div>
         </Container>

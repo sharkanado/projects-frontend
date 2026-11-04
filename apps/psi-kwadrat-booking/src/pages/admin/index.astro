@@ -1,0 +1,8 @@
+---
+import { ADMIN_SECTIONS } from "@/domains/admin/sections";
+import { ROUTES } from "@/domains/site/config";
+
+export const prerender = false;
+
+return Astro.redirect(`${ROUTES.admin}/${ADMIN_SECTIONS[0].path}`);
+---

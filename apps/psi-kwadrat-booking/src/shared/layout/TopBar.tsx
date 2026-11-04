@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import type { NavItem } from "@/shared/layout/NavDrawer";
 import { Arrow, buttonClass } from "@/shared/ui";
 
@@ -23,8 +22,8 @@ export function TopBar({
       />
       <div className="border-b border-[#f3e9e7]">
         <div className="mx-auto flex h-[72px] w-full max-w-[1240px] items-center justify-between gap-4 px-5 sm:h-[88px] sm:px-8 lg:px-10">
-          <Link
-            to={homePath}
+          <a
+            href={homePath}
             aria-label="Psi Kwadrat - strona główna"
             className="shrink-0"
           >
@@ -35,42 +34,41 @@ export function TopBar({
               height={332}
               className="h-[58px] w-auto sm:h-[72px]"
             />
-          </Link>
+          </a>
 
           <nav
             aria-label="Główna nawigacja"
             className="hidden items-center gap-7 xl:flex xl:gap-9"
           >
             {items.map((item) => (
-              <button
+              <a
                 key={item.key}
-                type="button"
-                onClick={item.onSelect}
+                href={item.href}
                 aria-current={item.active ? "page" : undefined}
                 className={`text-[13px] font-semibold transition-colors ${
                   item.active ? "text-cta" : "text-[#75717b] hover:text-cta"
                 }`}
               >
                 {item.label}
-              </button>
+              </a>
             ))}
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link
-              to={bookPath}
+            <a
+              href={bookPath}
               className={buttonClass("primary", "sm", "max-sm:hidden")}
             >
               Zarezerwuj termin
               <Arrow />
-            </Link>
-            <Link
-              to={bookPath}
+            </a>
+            <a
+              href={bookPath}
               aria-label="Zarezerwuj termin"
               className="grid h-10 w-10 place-items-center rounded-full bg-cta text-lg text-white sm:hidden"
             >
               ↗
-            </Link>
+            </a>
             <button
               type="button"
               onClick={onMenuClick}

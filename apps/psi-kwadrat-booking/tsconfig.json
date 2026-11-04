@@ -1,14 +1,12 @@
 {
-  "extends": "@repo/typescript-config/react-library.json",
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "src", "scripts", "astro.config.mjs"],
+  "exclude": ["dist", "node_modules"],
   "compilerOptions": {
-    "declaration": false,
-    "declarationMap": false,
-    "noEmit": true,
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "paths": {
-      "@/*": ["./src/*"]
-    }
-  },
-  "include": ["src", "vite.config.ts"]
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] },
+    "types": ["node"]
+  }
 }

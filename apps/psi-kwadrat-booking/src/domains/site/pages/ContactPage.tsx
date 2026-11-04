@@ -5,13 +5,11 @@ import {
   Value,
 } from "@/domains/site/components/ui";
 import { BUSINESS, ROUTES } from "@/domains/site/config";
-import { usePageTitle } from "@/domains/site/usePageTitle";
 import { Arrow, DataRow, Label, Panel, buttonClass } from "@/shared/ui";
 
 const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(BUSINESS.address)}`;
 
 export function ContactPage() {
-  usePageTitle("Kontakt");
 
   const [street = "", ...rest] = BUSINESS.address.split(",");
   const city = rest.join(",").trim();

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useCustomers } from "@/domains/admin/hooks/useCustomers";
 import type { AdminCustomer } from "@/domains/admin/types";
 import { formatBookingDate } from "@/domains/bookings";
@@ -72,8 +71,8 @@ export function CustomersTab() {
           <ul className="divide-y divide-[#f1e9e8]">
             {visible.map((customer) => (
               <li key={customer.uid}>
-                <Link
-                  to={customerPath(customer.uid)}
+                <a
+                  href={customerPath(customer.uid)}
                   className="grid gap-2 rounded-xl px-3 py-3.5 transition-colors hover:bg-cta-soft sm:grid-cols-[1fr_auto] sm:items-center"
                 >
                   <div className="min-w-0">
@@ -102,7 +101,7 @@ export function CustomersTab() {
                       →
                     </span>
                   </div>
-                </Link>
+                </a>
               </li>
             ))}
           </ul>

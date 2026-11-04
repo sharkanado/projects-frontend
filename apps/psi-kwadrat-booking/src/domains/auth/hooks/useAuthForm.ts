@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useAuth } from "@/domains/auth/AuthProvider";
+import { useAuth } from "@/domains/auth/useAuth";
 import { apiFetch } from "@/shared/api/client";
 
 export function useAuthForm() {

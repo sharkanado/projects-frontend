@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { Arrow } from "@/shared/ui";
 
 export type FooterLink = { label: string; to: string };
@@ -20,8 +19,8 @@ export function Footer({
     <footer className="mt-auto bg-night text-white">
       <div className="mx-auto w-full max-w-[1156px] px-5 sm:px-10">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-b border-white/15 py-6">
-          <Link
-            to="/"
+          <a
+            href="/"
             className="flex items-center gap-2.5 font-display text-lg font-extrabold"
           >
             <img
@@ -32,17 +31,17 @@ export function Footer({
               className="h-9 w-9 rounded-full"
             />
             Psi Kwadrat
-          </Link>
+          </a>
           <p className="text-[13px] text-[#c8c9d8]">
             Bo Psi Kwadrat to miejsce dla Ciebie i Twojego psa.
           </p>
-          <Link
-            to={bookPath}
+          <a
+            href={bookPath}
             className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#ffe080] hover:text-white sm:ml-auto"
           >
             Zarezerwuj termin
             <Arrow />
-          </Link>
+          </a>
         </div>
 
         <nav
@@ -50,9 +49,9 @@ export function Footer({
           className="flex flex-wrap gap-x-6 gap-y-2 py-4 text-[13px] font-medium text-[#c8c9d8]"
         >
           {links.map((link) => (
-            <Link key={link.to} to={link.to} className="hover:text-white">
+            <a key={link.to} href={link.to} className="hover:text-white">
               {link.label}
-            </Link>
+            </a>
           ))}
         </nav>
 

@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { useAuth } from "@/domains/auth";
 import { Container, PageHeader } from "@/domains/site/components/ui";
 import { ROUTES } from "@/domains/site/config";
@@ -44,12 +43,12 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
             >
               {checking ? "Sprawdzanie..." : "Sprawdź uprawnienia ponownie"}
             </button>
-            <Link
-              to={ROUTES.home}
+            <a
+              href={ROUTES.home}
               className="font-bold text-cta underline underline-offset-4"
             >
               Wróć na stronę główną
-            </Link>
+            </a>
           </span>
           {stillDenied && (
             <span role="status" className="mt-3 block text-red-700">

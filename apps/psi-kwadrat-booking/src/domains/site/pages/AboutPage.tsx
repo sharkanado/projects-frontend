@@ -6,7 +6,6 @@ import {
 } from "@/domains/site/components/ui";
 import { BUSINESS, PLACEHOLDER } from "@/domains/site/config";
 import { IMAGES } from "@/domains/site/images";
-import { usePageTitle } from "@/domains/site/usePageTitle";
 import { Label, Notice, Panel, Tag } from "@/shared/ui";
 
 const RULES = [
@@ -25,7 +24,6 @@ const EQUIPMENT_TAGS = [
 ] as const;
 
 export function AboutPage() {
-  usePageTitle("O nas");
 
   return (
     <>

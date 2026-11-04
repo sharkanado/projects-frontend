@@ -5,7 +5,7 @@ updated: 19.10.2026
 
 # Booking API
 
-Express + Firebase Admin (`apps/psi-kwadrat-booking-api`). The web app never talks to Firestore directly; everything goes through `/api` (proxied by Vite to `localhost:4000`).
+Astro endpoints (`src/pages/api/**`) + Firebase Admin, part of the same app as the website (same origin, port 3002 in development). Browser code never talks to Firestore directly; everything goes through `/api`. The server pages (`/kalendarium`) call the same `src/server` functions directly.
 
 ## Endpoints
 
@@ -40,16 +40,16 @@ A block takes the same `slots/{date}_{HH}` documents as a booking (with `type: "
 
 ### Making someone an admin
 
-The person must first create an account on the site. Then, from the repo root (needs `apps/psi-kwadrat-booking-api/.env`):
+The person must first create an account on the site. Then, from the repo root (needs `apps/psi-kwadrat-booking/.env`):
 
 ```
-pnpm --filter psi-kwadrat-booking-api set-admin owner@example.com
-pnpm --filter psi-kwadrat-booking-api set-admin owner@example.com --remove
+pnpm --filter psi-kwadrat-booking set-admin owner@example.com
+pnpm --filter psi-kwadrat-booking set-admin owner@example.com --remove
 ```
 
 They have to sign out and in again (or press "Sprawdź uprawnienia ponownie" on `/admin`) for the permission to appear. The admin panel is then at `/admin` ("Panel" in the menu).
 
-## Rules (`src/bookingRules.ts`)
+## Rules (`src/server/bookingRules.ts`)
 
 - Hours 06:00-24:00, full hours only, one date per booking, up to 30 days ahead (today = day 1). **Admin blocks are exempt from the 30-day limit** (any future date).
 - The current hour counts as started; past hours cannot be booked or cancelled.

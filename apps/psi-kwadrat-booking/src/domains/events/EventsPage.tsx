@@ -1,13 +1,17 @@
+import type { CalendarEvent } from "@/domains/events/types";
 import { EventCard } from "@/domains/events/components/EventCard";
 import { groupByMonth } from "@/domains/events/format";
-import { useUpcomingEvents } from "@/domains/events/hooks/useEvents";
 import { Container, PageHeader } from "@/domains/site/components/ui";
-import { usePageTitle } from "@/domains/site/usePageTitle";
 import { Panel } from "@/shared/ui";
 
-export function EventsPage() {
-  usePageTitle("Kalendarium");
-  const { events, loading, error, reload } = useUpcomingEvents();
+/** Server-rendered list of upcoming events (soonest first, grouped by month). */
+export function EventsPage({
+  events,
+  error,
+}: {
+  events: CalendarEvent[];
+  error: string | null;
+}) {
   const months = groupByMonth(events);
 
   return (
@@ -19,22 +23,16 @@ export function EventsPage() {
       />
 
       <Container className="pt-8 pb-20">
-        {loading && <p className="text-muted">Wczytywanie wydarzeń...</p>}
-
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            <p>{error}</p>
-            <button
-              type="button"
-              onClick={() => void reload()}
-              className="mt-2 font-semibold underline underline-offset-4"
-            >
-              Spróbuj ponownie
-            </button>
+          <div
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+          >
+            {error}
           </div>
         )}
 
-        {!loading && !error && events.length === 0 && (
+        {!error && events.length === 0 && (
           <Panel className="max-w-xl text-sm leading-7 text-muted">
             Aktualnie nie ma zaplanowanych wydarzeń. Zajrzyj tu wkrótce.
           </Panel>

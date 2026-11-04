@@ -1,0 +1,33 @@
+---
+import { nowInBusinessZone } from "@/server/bookingRules";
+import { listEvents } from "@/server/events";
+import { getFirebaseStatus } from "@/server/firebase";
+import { EventsPage } from "@/domains/events/EventsPage";
+import Layout from "@/layouts/Layout.astro";
+
+// Rendered on the server on every request so new events appear immediately.
+export const prerender = false;
+
+let events: Awaited<ReturnType<typeof listEvents>> = [];
+let error: string | null = null;
+
+if (!getFirebaseStatus().configured) {
+  error = "Wydarzenia są chwilowo niedostępne.";
+} else {
+  try {
+    events = await listEvents(nowInBusinessZone().date);
+  } catch (cause) {
+    console.error(cause);
+    error = "Nie udało się wczytać wydarzeń. Spróbuj odświeżyć stronę.";
+  }
+}
+
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+
+<Layout
+  title="Kalendarium"
+  description="Seminaria, warsztaty i inne wydarzenia w Psi Kwadrat."
+>
+  <EventsPage events={events} error={error} />
+</Layout>

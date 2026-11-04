@@ -1,0 +1,12 @@
+---
+import { PrivateBooking } from "@/app/PrivatePages";
+import Layout from "@/layouts/Layout.astro";
+
+export const prerender = true;
+---
+
+<Layout title="Zarezerwuj termin">
+  <PrivateBooking client:only="react">
+    <p slot="fallback" class="px-5 py-12 text-center text-muted">Wczytywanie...</p>
+  </PrivateBooking>
+</Layout>

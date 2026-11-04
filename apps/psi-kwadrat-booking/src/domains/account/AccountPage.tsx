@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { AccountSummary } from "@/domains/account/components/AccountSummary";
 import { useProfile } from "@/domains/account/hooks/useProfile";
 import { useAuth } from "@/domains/auth";
@@ -42,12 +41,12 @@ export function AccountPage() {
                   Nadchodzące rezerwacje
                 </h2>
               </div>
-              <Link
-                to={ROUTES.bookings}
+              <a
+                href={ROUTES.bookings}
                 className="shrink-0 text-xs font-bold text-cta hover:text-cta-hover"
               >
                 Wszystkie rezerwacje →
-              </Link>
+              </a>
             </div>
 
             {bookings.loading && (

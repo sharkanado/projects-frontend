@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { isPlaceholder } from "@/domains/site/config";
 import type { PhotoSlotConfig } from "@/domains/site/images";
 import { Arrow, Eyebrow, Panel, buttonClass } from "@/shared/ui";
@@ -35,10 +34,10 @@ export function CtaLink({
 }: CtaProps) {
   const styled = variant === "secondary" ? "outline" : variant;
   return (
-    <Link to={to} className={buttonClass(styled, size, className)}>
+    <a href={to} className={buttonClass(styled, size, className)}>
       {children}
       {variant !== "secondary" && <Arrow />}
-    </Link>
+    </a>
   );
 }
 

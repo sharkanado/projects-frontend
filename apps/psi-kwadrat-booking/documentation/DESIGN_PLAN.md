@@ -14,7 +14,7 @@ Current UI: warm paper background (`#f6f1ea`), stone neutrals, white rounded car
 - Mobile first (owners book from the phone), thumb-sized targets (min 44px)
 - Accessible: contrast AA, visible focus, keyboard-operable hour picker
 
-## Step 1 - Design tokens (`src/index.css`)
+## Step 1 - Design tokens (`src/styles/global.css`)
 
 - Add a brand accent (green, e.g. forest) as the single action colour; keep the paper background and stone text
 - Define tokens for colours, radius, shadow, spacing via Tailwind `@theme`

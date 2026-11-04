@@ -1,4 +1,3 @@
-import { Link, useParams } from "react-router-dom";
 import { AdminBookingRow } from "@/domains/admin/components/AdminBookingRow";
 import { useCustomer } from "@/domains/admin/hooks/useCustomers";
 import { formatBookingDate } from "@/domains/bookings";
@@ -20,8 +19,7 @@ function Stat({ label, value }: { label: string; value: number | string }) {
 }
 
 /** One customer: contact details, counters and all their reservations. */
-export function CustomerPage() {
-  const { uid = "" } = useParams();
+export function CustomerPage({ uid }: { uid: string }) {
   const { customer, bookings, loading, error, reload, cancel } =
     useCustomer(uid);
 
@@ -36,12 +34,12 @@ export function CustomerPage() {
 
   return (
     <div className="space-y-6">
-      <Link
-        to={BACK_PATH}
+      <a
+        href={BACK_PATH}
         className="inline-flex items-center gap-1.5 text-[13px] font-bold text-cta hover:text-cta-hover"
       >
         <span aria-hidden="true">←</span> Wszyscy klienci
-      </Link>
+      </a>
 
       {loading && <p className="text-muted">Wczytywanie klienta...</p>}
 
